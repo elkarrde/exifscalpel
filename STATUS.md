@@ -1,20 +1,28 @@
 # Status
 
-*Last updated: 2026-09-23*
+*Last updated: 2026-11-26*
 
 | Field | Value |
 |:--|:--|
 | Phase | **Phases 0–6 done; read-only XMP extraction added.** `xmp.ReadProperties` (film-scan/AnalogExif fields) lands on top of the 0.2.0 location primitives (`iptc` + `xmp.CleanLocation`) |
-| Version | `v0.3.1` (tagged + pushed to both remotes; proxy-resolvable). **0.3.0 was skipped** — tagged locally but never pushed; `ReadProperties` ships in 0.3.1 |
+| Version | `v0.4.0` (2026-11-26, tagged + pushed to both remotes): `exif.AppendSet`, `exif.ValueRange`, `jpeg.Write` oversize fix. **0.3.0 was skipped** — tagged locally but never pushed; `ReadProperties` ships in 0.3.1 |
 | Build | `go build`/`vet`/`gofmt` clean; main module has **no `go.sum`** (zero runtime deps) |
 | Tests | `go test ./...` green (`jpeg`, `exif`, `xmp`, `iptc`); `go -C conformance test ./...` green |
-| Published | `v0.1.0`, `v0.2.0`, `v0.3.1` pushed to origin (Codeberg) + github. `v0.3.0` deliberately unreleased |
+| Published | `v0.1.0`, `v0.2.0`, `v0.3.1`, `v0.4.0` pushed to origin (Codeberg) + github. `v0.3.0` deliberately unreleased |
 | Website | In progress: `../exifscalpel-web/` (Hugo, like lapis-web) → `iso3200.org/exifscalpel/`; content done, design pending, not yet deployed |
 | Next | Optional: adopt `xmp.ReadProperties` in a consumer (e.g. tidy-exif film-scan reporting); Phase 7 (lapis XMP-scrub level); conformance extensions (XMP oracle, fuzzing) |
 
 ## ▶ Next session — start here
 
-**Nothing pending to release.** `v0.3.1` is the current published release (Codeberg +
+**v0.4.0 released (2026-11-26): append mode for kmdexr.** `exif.AppendSet`,
+`exif.ValueRange`, and the `jpeg.Write` oversize fix — see CHANGELOG `[0.4.0]`.
+Consumer: `../kmdexr` (its writer). Nothing pending to release. Checked on real files (Dynax 7D JPEG + MRW, SLT-A55V JPEG):
+ExifTool sees the new tags and every MakerNote value; the JPEG trailer pointers that
+APP1 growth shifts are kmdexr's to fix, by design.
+
+### Previously
+
+`v0.3.1` was then the current published release (Codeberg +
 github, proxy-resolvable); `v0.3.0` was intentionally skipped (local-only tag, never
 pushed — see CHANGELOG). All library work through read-only XMP extraction is
 committed and green.

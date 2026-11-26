@@ -208,3 +208,22 @@ func TestIsXMP(t *testing.T) {
 		}
 	}
 }
+
+func TestWriteRefusesOversizedSegment(t *testing.T) {
+	var buf bytes.Buffer
+	ok := []Segment{{Marker: 0xE1, Data: make([]byte, MaxSegmentData)}}
+	if err := Write(&buf, ok, []byte{0xFF, 0xD9}); err != nil {
+		t.Fatalf("a %d-byte segment must be writable: %v", MaxSegmentData, err)
+	}
+	if got := int(buf.Bytes()[4])<<8 | int(buf.Bytes()[5]); got != 0xFFFF {
+		t.Errorf("length field = 0x%04X, want 0xFFFF", got)
+	}
+	buf.Reset()
+	big := []Segment{{Marker: 0xE1, Data: make([]byte, MaxSegmentData+1)}}
+	if err := Write(&buf, big, []byte{0xFF, 0xD9}); err == nil {
+		t.Fatal("want an error for a segment one byte over the limit")
+	}
+	if buf.Len() != 0 {
+		t.Errorf("wrote %d bytes before refusing; want nothing", buf.Len())
+	}
+}

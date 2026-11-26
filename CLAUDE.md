@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 **Migration complete; library published and in active use.** All four packages —
 `jpeg`, `exif`, `xmp`, `iptc` — are built, tested, and green; current release is
-**v0.3.1** (see `CHANGELOG.md`). The 7-phase migration that stood the library up is
+**v0.4.0** (see `CHANGELOG.md`): append-mode EXIF editing (`exif.AppendSet`, `exif.ValueRange`). The 7-phase migration that stood the library up is
 finished, so the phase numbering here and in the handoff is now historical record,
 not a live plan.
 
@@ -119,3 +119,9 @@ descend into `conformance/` — it's a separate module.
 - **EXIF edit API** → mutate `*Data` (`Find/Set/Remove/RemoveIFD`).
 - **In-place vs rebuild** → both exposed: `(*Data).Build` (rebuild) and
   `exif.OverwriteValueInPlace` (length-preserving).
+- **Append mode** (2026-11-26, for kmdexr) → `exif.AppendSet`: add/replace entries by
+  appending a relocated IFD copy; the input survives byte for byte except one 4-byte
+  pointer (the invariant its tests assert). The only safe way to *add* tags to a file
+  whose MakerNote holds TIFF-relative offsets. `exif.ValueRange` generalises the old
+  IFD0-only value locator to any IFD. Growing APP1 still shifts JPEG trailers that
+  MakerNotes point into — fixing those is maker policy, so it stays in the consumer.

@@ -131,3 +131,34 @@ func TestReference_ConfirmsScrubAndGPSRemoval(t *testing.T) {
 		t.Error("Make not preserved through scrub + rebuild")
 	}
 }
+
+// TestReference_ReadsAppendSetOutput proves AppendSet's relocated IFD is valid
+// TIFF to a third-party reader: new entries (inline and external) are seen in
+// the Exif sub-IFD, a replaced entry carries its new value, and the untouched
+// IFD0 and GPS data are still found.
+func TestReference_ReadsAppendSetOutput(t *testing.T) {
+	const tagLensModel uint16 = 0xA434
+	model := append([]byte("Minolta AF 50mm F1.7"), 0)
+	iso := []byte{0x20, 0x03} // 800, LE SHORT
+	out, err := exif.AppendSet(buildSample(t), exif.ExifIFD, []exif.Entry{
+		{Tag: tagLensModel, Type: 2, Count: uint32(len(model)), Value: model},
+		{Tag: tagISO, Type: 3, Count: 1, Value: iso},
+	})
+	if err != nil {
+		t.Fatalf("exifscalpel AppendSet: %v", err)
+	}
+
+	tags := referenceTags(t, out)
+	if lm, ok := findTag(tags, tagLensModel); !ok || lm.Formatted != "Minolta AF 50mm F1.7" || !strings.Contains(lm.IfdPath, "Exif") {
+		t.Errorf("reference LensModel = %q in %q (ok=%v)", lm.Formatted, lm.IfdPath, ok)
+	}
+	if is, ok := findTag(tags, tagISO); !ok || !strings.Contains(is.Formatted, "800") {
+		t.Errorf("reference ISO = %q (ok=%v), want 800", is.Formatted, ok)
+	}
+	if mk, ok := findTag(tags, tagMake); !ok || !strings.Contains(mk.Formatted, "Fuji") {
+		t.Error("Make lost after AppendSet")
+	}
+	if !hasGPS(tags) {
+		t.Error("GPS lost after AppendSet")
+	}
+}

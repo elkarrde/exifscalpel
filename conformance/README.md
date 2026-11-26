@@ -26,6 +26,9 @@ go test ./...
 - **`TestReference_ConfirmsScrubAndGPSRemoval`** — after `RemoveIFD(GPS)` and a
   Software scrub, the reference sees no GPS data and no Adobe signature, while
   Make survives. Proves our *edits* produce genuinely clean output.
+- **`TestReference_ReadsAppendSetOutput`** — after `AppendSet` adds an external
+  LensModel and replaces an inline ISO in the Exif sub-IFD, the reference sees both,
+  plus the untouched Make and GPS. Proves the relocated IFD is valid TIFF.
 
 ## Next (ideas for later sessions)
 

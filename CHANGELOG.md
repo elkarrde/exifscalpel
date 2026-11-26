@@ -5,6 +5,44 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.0] - 2026-11-26
+
+Append-mode EXIF editing, for files whose MakerNotes hold offsets (Konica Minolta,
+Sony and most others), and a fix that keeps `jpeg.Write` from emitting a corrupt
+file. Motivated by kmdexr, which adds EXIF LensModel to Dynax 7D files. Still
+stdlib-only at runtime.
+
+### Added
+
+- **`exif.AppendSet(payload, id, entries)`** — add or replace entries in IFD0, the
+  Exif or the GPS IFD without moving any existing byte: the IFD's entries are copied
+  verbatim, merged with the new ones (sorted by tag), and written with their new
+  values, word-aligned, after the end of the payload; only the 4-byte pointer to the
+  IFD changes. MakerNote offsets and IFD1 therefore survive, which a rebuild cannot
+  promise. Refuses sub-IFD pointer tags, duplicates, unknown types and value lengths
+  that don't match Count × type size; returns `ErrIFDAbsent` when the sub-IFD doesn't
+  exist. The input slice is not modified.
+- **`exif.ValueRange(payload, id, tag)`** — the byte range of any entry's value in any
+  of the three IFDs (was IFD0-only and unexported), for reading or patching data the
+  package doesn't interpret, such as a MakerNote.
+- `exif.ErrIFDAbsent`, `exif.InteropIFDPointer`, `jpeg.MaxSegmentData`.
+
+### Fixed
+
+- **`jpeg.Write` no longer writes a segment longer than 65533 bytes.** It encoded the
+  length as `uint16(len+2)`, which wrapped silently and produced a corrupt JPEG; it now
+  returns an error before writing anything. Reachable as soon as an edit grows APP1:
+  real camera files sit close to the limit (Sony SLT-A55V APP1: 64506 bytes).
+
+### Tests
+
+- `AppendSet` on a hand-built Minolta-shaped payload (IFD1 thumbnail, MakerNote with a
+  TIFF-relative offset, GPS), both byte orders: the input survives except the pointer,
+  the MakerNote offset and the thumbnail still resolve, tags come out sorted, values
+  and IFDs word-aligned; IFD0 and GPS variants; repeated application; refusals.
+  Mutation-checked (dropping the pad, the pointer patch or the sort each fails tests).
+- Conformance: dsoprea/go-exif reads `AppendSet` output.
+
 ## [0.3.1] - 2026-07-08
 
 First published release carrying **`xmp.ReadProperties`** (read-only XMP property
