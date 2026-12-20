@@ -150,6 +150,35 @@ library must **not** land in the zero-dep runtime — it belongs in a consumer o
 separate module (the `conformance/` pattern). exifscalpel's role stays narrow:
 *segment-level* manifest placement and offset-stable edits, not manifest semantics.
 
+**Agreed direction (2026-12-20, owner; no code yet).** This came out of the roll
+CLI, which wants to report Content Credentials on film scans.
+
+- **exifscalpel (zero-dep runtime):**
+  - JUMBF box reading and writing (plain boxes, no CBOR).
+  - APP11 segment handling: the multi-segment sequence and reassembly.
+  - The byte range that the hard-binding hash must exclude.
+  - Placing or removing a manifest without moving other segments.
+- **A separate module next to it** (the `conformance/` pattern, its own `go.mod`)
+  for the manifest itself:
+  - Decoding the claim and its assertions from CBOR.
+  - Checking the hard binding (SHA-256 over the file minus the manifest range).
+  - Verifying the COSE_Sign1 signature with stdlib crypto.
+  - The X.509 chain.
+  - Validation reports three distinct results: *valid and trusted*, *valid but
+    the signer isn't on the C2PA trust list*, and *invalid*. A self-signed
+    credential is the middle one, not a failure.
+- **A standalone signer tool** built on that module:
+  - It is always the **last step** of a workflow. Any later metadata write
+    breaks the hash binding.
+  - **Self-signed certificates are a first-class mode**, for people who don't
+    use Adobe's export or don't need trust-list recognition. Since 2026, trusted
+    signing needs a certificate from a CA on the C2PA trust list, through the
+    conformance program.
+  - For files that must not be written (TIFF masters), it writes a sidecar
+    `.c2pa` manifest bound to the untouched file.
+- **Reference:** Adobe's `c2patool` / `c2pa-rs` is the test oracle only, never a
+  dependency (the same role ExifTool plays).
+
 ---
 
 ## 5. Metadata diffing — *read-only, reachable today*
@@ -188,7 +217,7 @@ the only things to build.
 | 1. Browser/WASM strip | ✅ core; ⬜ `syscall/js` shim | shim + demo only |
 | 2. Upload sanitizer | ✅ for JPEG | size/type limits; non-JPEG containers |
 | 3. IPTC inject/edit | ⬜ excise only | **`iptc/` package (Phase 8)** |
-| 4. C2PA-adjacent | ✅ segment placement / offset-stable edits | JUMBF+CBOR+COSE — in a *consumer*, not the runtime |
+| 4. C2PA-adjacent | ✅ segment placement / offset-stable edits | JUMBF in the runtime; CBOR+COSE in a separate module; a standalone signer (direction agreed 2026-12-20) |
 | 5. Metadata diff | ✅ read-only | report formatting; raw-bytes path for IFD1 |
 
 The two clear, low-risk expansions are **(1) the WASM showcase** (almost no new

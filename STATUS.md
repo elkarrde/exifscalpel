@@ -10,7 +10,7 @@
 | Tests | `go test ./...` green (`jpeg`, `exif`, `xmp`, `iptc`); `go -C conformance test ./...` green |
 | Published | `v0.1.0`, `v0.2.0`, `v0.3.1`, `v0.4.0` pushed to origin (Codeberg) + github. `v0.3.0` deliberately unreleased |
 | Website | In progress: `../exifscalpel-web/` (Hugo, like lapis-web) → `iso3200.org/exifscalpel/`; content done, design pending, not yet deployed |
-| Next | Optional: adopt `xmp.ReadProperties` in a consumer (e.g. tidy-exif film-scan reporting); Phase 7 (lapis XMP-scrub level); conformance extensions (XMP oracle, fuzzing) |
+| Next | Optional: adopt `xmp.ReadProperties` in a consumer (e.g. tidy-exif film-scan reporting); Phase 7 (lapis XMP-scrub level); conformance extensions (XMP oracle, fuzzing); future: C2PA (direction agreed 2026-12-20, see `USE-CASES.md` §4) |
 
 ## ▶ Next session — start here
 
