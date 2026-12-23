@@ -1,6 +1,6 @@
 # Status
 
-*Last updated: 2026-11-26*
+*Last updated: 2026-12-23*
 
 | Field | Value |
 |:--|:--|
@@ -9,8 +9,8 @@
 | Build | `go build`/`vet`/`gofmt` clean; main module has **no `go.sum`** (zero runtime deps) |
 | Tests | `go test ./...` green (`jpeg`, `exif`, `xmp`, `iptc`); `go -C conformance test ./...` green |
 | Published | `v0.1.0`, `v0.2.0`, `v0.3.1`, `v0.4.0` pushed to origin (Codeberg) + github. `v0.3.0` deliberately unreleased |
-| Website | In progress: `../exifscalpel-web/` (Hugo, like lapis-web) → `iso3200.org/exifscalpel/`; content done, design pending, not yet deployed |
-| Next | Optional: adopt `xmp.ReadProperties` in a consumer (e.g. tidy-exif film-scan reporting); Phase 7 (lapis XMP-scrub level); conformance extensions (XMP oracle, fuzzing); future: C2PA (direction agreed 2026-12-20, see `USE-CASES.md` §4) |
+| Website | **Live** since 2026-09-24: <https://iso3200.org/exifscalpel/>, source in `../exifscalpel-web/` (Hugo). Shows the library version, so bump and redeploy it on each release |
+| Next | Optional: `xmp.ReadProperties` in tidy-exif (film-scan reporting; roll, contextexif and kmdexr already use it); Phase 7 (lapis XMP-scrub level); conformance extensions (XMP oracle, fuzzing); future: C2PA (direction agreed 2026-12-20, see `USE-CASES.md` §4) |
 
 ## ▶ Next session — start here
 
@@ -29,22 +29,21 @@ committed and green.
 
 Remaining work is all optional and consumer-side:
 
-1. **Consume `xmp.ReadProperties`** where it helps — e.g. tidy-exif reporting the
-   AnalogExif film/lens/scanner fields that the EXIF `UserComment` blob omits. The
-   real-photo film scans for spot-checking live outside the repo at
-   `../masterdata/testdata` (`Scan-*` files carry AnalogExif + `aux` XMP).
+1. **Consume `xmp.ReadProperties` in tidy-exif** — reporting the AnalogExif
+   film/lens/scanner fields that the EXIF `UserComment` blob omits (roll, contextexif
+   and kmdexr already use it). The real-photo film scans for spot-checking live outside
+   the repo at `../masterdata/testdata` (`Scan-*` files carry AnalogExif + `aux` XMP).
 2. **Phase 7** (lapis XMP-scrub level via `xmp.Clean`) and **conformance extensions**
    (XMP differential via an `exiftool` oracle; fuzzing) — see below.
 
-## ▶ Website (started 2026-09-23)
+## ▶ Website (live since 2026-09-24)
 
-A product site lives in the sibling repo **`../exifscalpel-web/`** — single-page Hugo,
-same setup as `../lapis-web`, deploy target `https://iso3200.org/exifscalpel/`. Content
-and structure are done (hero + `go get`, package cards, compiled code example, why,
-scope, used-by); styling is a placeholder until the design direction is chosen. Its own
-`STATUS.md` has the next steps. Decisions: links → GitHub, site name styled
-**EXIFscalpel**, a "Used by" section (Lapis, Tidy-EXIF). After go-live, add EXIFscalpel to
-the homepage `projects:` list in `../elkarr.de` (no `/projects` page for now).
+The product site lives in the sibling repo **`../exifscalpel-web/`** — single-page Hugo,
+same setup as `../lapis-web`, live at `https://iso3200.org/exifscalpel/` and listed on
+the elkarr.de homepage. Its own `STATUS.md` has the state and next steps. On each
+library release, bump `version` in its `hugo.toml` and redeploy with `isonet-deploy`.
+Decisions: links → GitHub, site name styled **EXIFscalpel**, a "Used by" section
+(Lapis, Tidy-EXIF).
 
 ## ▶ Prior milestone — start here (0.1.0)
 
