@@ -4,7 +4,8 @@
 
 // Package exifscalpel is a small library of JPEG metadata write/edit
 // primitives: byte-level parsing and surgical, minimal-diff editing of a
-// JPEG's segments, its EXIF/TIFF block, and its XMP packet.
+// JPEG's segments, its EXIF/TIFF block, its XMP packet, and its IPTC-IIM
+// datasets.
 //
 // It exists to de-duplicate code shared between two sibling CLIs (tidy-exif,
 // which empties Adobe software signatures, and lapis, a privacy stripper) and
@@ -15,16 +16,18 @@
 //
 // # Packages
 //
-// The library is three independent packages:
+// The library is four independent packages:
 //
 //   - jpeg — JPEG segment parse/write plus segment identification
 //     (IsEXIF/IsXMP). Depends only on the standard library.
-//   - exif — TIFF/IFD parse and rebuild, with tag-level edit helpers.
+//   - exif — TIFF/IFD parse and tag-level edits: rebuild (Build), in-place
+//     overwrite (OverwriteValueInPlace), or append (AppendSet).
 //   - xmp — XMP field-level surgery, length-preserving, plus read-only
 //     extraction of arbitrary XMP properties by namespace (ReadProperties).
+//   - iptc — IPTC-IIM dataset removal inside an APP13 (Photoshop 8BIM) segment.
 //
-// exif and xmp take a segment payload ([]byte) and return bytes; they do not
-// import jpeg, so each package stays independently usable and testable.
+// exif, xmp and iptc take a segment payload ([]byte) and return bytes; they do
+// not import jpeg, so each package stays independently usable and testable.
 // Segment identification (the "Exif\x00\x00" and Adobe xap namespace
 // signatures) lives in jpeg.
 //
@@ -41,8 +44,9 @@
 //  2. Length-preserving edits avoid rewriting JPEG offsets. XMP pads the
 //     cleaned XML with whitespace inside <?xpacket?> so the APP1 segment keeps
 //     its byte length. The exif package can instead rebuild the payload
-//     (length may change) — correct when removing tags or IFDs. Both modes
-//     are available; neither is forced.
+//     (length may change) — correct when removing tags or IFDs — or append a
+//     relocated IFD (AppendSet), which adds tags without moving the bytes that
+//     MakerNote offsets point at. All modes are available; none is forced.
 //
 //  3. EXIF value storage: a TIFF entry value of four bytes or fewer is stored
 //     inline; larger values live at an offset relative to the TIFF header

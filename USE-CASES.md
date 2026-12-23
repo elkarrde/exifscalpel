@@ -4,7 +4,7 @@ Forward-looking notes on where `exifscalpel` is a good fit beyond the two CLIs i
 was carved out of (`lapis`, `tidy-exif`). Not a roadmap — `STATUS.md` and
 `exifscalpel-HANDOFF.md` own the plan. This is a catalogue of *why* the library's
 shape suits certain problems, and an honest split between what the current
-`jpeg`/`exif`/`xmp` primitives reach today and what would need new code.
+`jpeg`/`exif`/`xmp`/`iptc` primitives reach today and what would need new code.
 
 ## What makes the library a fit
 
@@ -13,10 +13,11 @@ offer (the popular metadata libs are read-only or full-rewrite):
 
 - **Stdlib-only, zero runtime deps.** Compiles anywhere Go does — including
   `GOOS=js GOARCH=wasm` — with no transitive baggage and a small artifact.
-- **Byte-level, minimal-diff edits.** Two modes, neither forced:
+- **Byte-level, minimal-diff edits.** Three modes, none forced:
   `exif.OverwriteValueInPlace` / `xmp.Clean` preserve segment length (every other
-  byte, and every JPEG/TIFF offset, stays put); `exif.Data.Build` rebuilds when a
-  field count actually has to change.
+  byte, and every JPEG/TIFF offset, stays put); `exif.AppendSet` adds tags after the
+  existing EXIF data, so MakerNote offsets survive; `exif.Data.Build` rebuilds, for
+  removing tags or IFDs.
 - **Primitives, not policy.** `jpeg.Parse`/`Write` deal in segment structure;
   `exif`/`xmp` take a payload and return bytes. Orchestration (what to strip, what
   to keep, what an "Adobe" signature is) lives in the caller.
@@ -95,31 +96,21 @@ Decide policy: reject non-JPEG, or pass through untouched.
 
 ---
 
-## 3. IPTC injection / editing (copyright & licensing) — *needs a new package*
+## 3. IPTC injection / editing (copyright & licensing) — *removal today; writing needs new code*
 
 **What:** stamp or edit IPTC-IIM fields (creator, copyright notice, credit, usage
 terms, keywords) carried in the **APP13 "Photoshop" segment**. The bread-and-butter
 of DAM systems, stock pipelines, and newsroom workflows.
 
-**Why exifscalpel:** the architecture already *reserves* this — handoff §7 notes a
-future `iptc/` package, and lapis carries a TODO to strip IPTC location fields.
-APP13 is already visible to `jpeg.Parse` as a generic `Segment` (marker `0xED`);
-what's missing is a parser/editor for the 8BIM → IPTC record/dataset structure
-inside it.
+**Reachable today** (the `iptc/` package, since v0.2.0): reading every dataset
+(`Parse`, `Datasets`) and removing datasets by record:number (`Remove`, `Build`), with
+all other Photoshop resource blocks kept verbatim.
 
-**Reachable today:** *locating* and *excising* the APP13 segment (lapis already does
-this at its `clean` level). **Reading or editing individual IPTC fields is not** —
-that's the new package.
-
-**Needs building — Phase 8 candidate:** an `iptc/` package mirroring the others'
-contract:
+**Needs building:** adding or changing a dataset. There is no setter yet; it would
+mirror the others' contract:
 
 ```go
-package iptc
-func Parse(payload []byte) (*Data, error)          // payload = jpeg.Segment.Data for APP13
-func (d *Data) Set(record, dataset uint8, value []byte)
-func (d *Data) Build() ([]byte, error)
-// + length-preserving overwrite for fixed-width fields, mirroring exif
+func (d *Data) Set(record, number uint8, value []byte)
 ```
 
 Same primitives-only discipline: the "which fields are PII vs. rights metadata"
@@ -134,8 +125,8 @@ Credentials"), which for JPEG live in **JUMBF boxes inside APP11** segments.
 
 **Why exifscalpel:** the **minimal-diff property is the real asset here.** Provenance
 manifests hash portions of the file; a length-preserving edit elsewhere
-(`exif.OverwriteValueInPlace`, `xmp.Clean`) won't shift offsets and can be designed
-not to invalidate a hash, and the byte-faithful `jpeg.Write` reproduces untouched
+(`exif.OverwriteValueInPlace`, `xmp.Clean`) won't shift offsets, though any edit outside
+the manifest still breaks the hash of a signed file, and the byte-faithful `jpeg.Write` reproduces untouched
 segments exactly. Adding or removing a single APP11 without disturbing neighbours is
 precisely what the segment layer is good at.
 
@@ -212,16 +203,16 @@ the only things to build.
 
 ## Summary
 
-| Use case | Reachable with v0.1.0 primitives | New code needed |
+| Use case | Reachable with v0.4.0 primitives | New code needed |
 |---|---|---|
 | 1. Browser/WASM strip | ✅ core; ⬜ `syscall/js` shim | shim + demo only |
 | 2. Upload sanitizer | ✅ for JPEG | size/type limits; non-JPEG containers |
-| 3. IPTC inject/edit | ⬜ excise only | **`iptc/` package (Phase 8)** |
+| 3. IPTC inject/edit | ✅ read and remove; ⬜ add or change | a dataset setter in `iptc/` |
 | 4. C2PA-adjacent | ✅ segment placement / offset-stable edits | JUMBF in the runtime; CBOR+COSE in a separate module; a standalone signer (direction agreed 2026-12-20) |
 | 5. Metadata diff | ✅ read-only | report formatting; raw-bytes path for IFD1 |
 
 The two clear, low-risk expansions are **(1) the WASM showcase** (almost no new
-library code, high differentiation) and **(3) the `iptc/` package** (already
-designed-for, finishes lapis's TODO, unlocks the licensing/DAM cases). Provenance is
+library code, high differentiation) and **(3) a dataset setter in `iptc/`** (unlocks
+the licensing/DAM cases). Provenance is
 the most strategically interesting but the heaviest, and must respect the zero-dep
 runtime line.

@@ -24,13 +24,14 @@ sibling CLIs (`../tidy-exif/`, `../lapis/`) and give them a shared, tested core.
 
 Module path: `codeberg.org/elkarrde/exifscalpel` · Go **1.22** · **MPL-2.0**.
 
-## Architecture (three independent packages, primitives only)
+## Architecture (four independent packages, primitives only)
 
 | Package | Role | Lift the engine from |
 |---|---|---|
 | `jpeg` | segment parse/write + identification (`IsEXIF`/`IsXMP`) | lapis `internal/strip/strip.go` (canonical) |
 | `exif` | TIFF/IFD parse + rebuild, tag edit | lapis `internal/strip/exif.go` |
 | `xmp`  | XMP field-level surgery, length-preserving | tidy-exif `meta/xmp.go` |
+| `iptc` | IPTC-IIM dataset removal in APP13 / Photoshop 8BIM (rebuilds the payload) | new in v0.2.0 |
 
 Hard rules that shape the design:
 
@@ -38,7 +39,7 @@ Hard rules that shape the design:
   `InspectJPEG`/`CleanJPEG` (tidy-exif) and `Strip` (lapis) stay in the consumers —
   they encode *policy*. The dependency flows one way: both CLIs import exifscalpel;
   exifscalpel imports neither.
-- **`jpeg/` depends only on stdlib.** `exif/` and `xmp/` take a segment payload
+- **`jpeg/` depends only on stdlib.** `exif/`, `xmp/` and `iptc/` take a segment payload
   (`[]byte`) and return bytes; they do **not** import `jpeg/`, so each package stays
   independently usable and testable. Segment *identification* (the `Exif\0\0` and
   Adobe `xap` namespace signatures) lives in `jpeg/`.
@@ -70,7 +71,7 @@ Hard rules that shape the design:
 The motto is about the **shipped artifacts** (the Lapis/TidyExif binaries), not
 development. Two tiers, see `CONTRIBUTING.md`:
 
-- **Runtime** — the library (`jpeg/`, `exif/`, `xmp/`, root): **stdlib only, forever.**
+- **Runtime** — the library (`jpeg/`, `exif/`, `xmp/`, `iptc/`, root): **stdlib only, forever.**
   No non-test file in the main module may import a third-party package. This is why
   the main module has **no `go.sum`** and why both consumers inherit zero transitive
   deps. Wanting a third-party parser in engine code is a design smell — the engines
