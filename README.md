@@ -23,7 +23,7 @@ reason to exist.
 | Package | Role |
 |---|---|
 | `jpeg` | byte-level segment parse/write + identification (`IsEXIF`/`IsXMP`) |
-| `exif` | TIFF/IFD parse + edit; rebuild (`(*Data).Build`), length-preserving in-place (`OverwriteValueInPlace`), or offset-preserving append (`AppendSet`, for files with MakerNotes) |
+| `exif` | TIFF/IFD parse + edit; rebuild (`(*Data).Build`), length-preserving in-place (`OverwriteValueInPlace`), offset-preserving append (`AppendSet`), or removal of the GPS or Exif IFD in place (`DetachIFD`); the last two are safe for files with MakerNotes |
 | `xmp`  | field-level XMP surgery, length-preserving (`Clean`, `CleanLocation`, `ReadProperties`) |
 | `iptc` | IPTC-IIM dataset edits inside an APP13 / Photoshop 8BIM segment |
 

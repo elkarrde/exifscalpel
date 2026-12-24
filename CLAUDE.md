@@ -126,3 +126,7 @@ descend into `conformance/` — it's a separate module.
   whose MakerNote holds TIFF-relative offsets. `exif.ValueRange` generalises the old
   IFD0-only value locator to any IFD. Growing APP1 still shifts JPEG trailers that
   MakerNotes point into — fixing those is maker policy, so it stays in the consumer.
+- **Detach mode** (2026-12-24) → `exif.DetachIFD`: remove the GPS (or Exif) IFD by zeroing
+  it and closing IFD0 over its pointer; same length, nothing else moves. Use it, not
+  `RemoveIFD` + `Build`, on files with a MakerNote. It refuses (error, input untouched)
+  rather than wipe bytes that other EXIF data also uses.

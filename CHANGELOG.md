@@ -5,6 +5,24 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **`exif.DetachIFD(payload, id)`** — remove the GPS or the Exif sub-IFD without moving
+  any other data: its entries and values are zeroed and its pointer is taken out of
+  IFD0. The payload keeps its length, so MakerNotes and IFD1 survive. This is the way to
+  remove GPS from a camera file: `RemoveIFD` + `Build` drops the thumbnail and corrupts
+  MakerNotes that hold TIFF-relative offsets (126 of 174 maker values on a Sony
+  SLT-A55V, 26 of 45 on a Dynax 7D). It returns an error, and changes nothing, rather
+  than wipe bytes that other EXIF data also uses. Copies of the location outside that
+  IFD are not touched.
+
+### Tests
+
+- `DetachIFD` in both byte orders against the exact expected bytes, and its refusals.
+  Conformance: dsoprea/go-exif finds no GPS in its output and still reads the rest.
+
 ## [0.4.0] - 2026-11-26
 
 Append-mode EXIF editing, for files whose MakerNotes hold offsets (Konica Minolta,

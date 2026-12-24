@@ -1,6 +1,6 @@
 # Status
 
-*Last updated: 2026-12-23*
+*Last updated: 2026-12-24*
 
 | Field | Value |
 |:--|:--|
@@ -14,9 +14,26 @@
 
 ## ▶ Next session — start here
 
+**Unreleased (2026-12-24): `exif.DetachIFD`** — removes the GPS IFD without breaking
+MakerNotes or dropping the thumbnail. Checked on the six corpus photos that have a GPS
+IFD: ExifTool finds no GPS and every other value unchanged. Next, as separate tasks:
+
+1. **Release it** (v0.5.0), then bump the website.
+2. **lapis `no-gps`** removes GPS with `Build()`, which breaks Sony and Minolta
+   MakerNotes and drops the thumbnail (from reading `internal/strip/exif.go`; not run).
+   Move it to `DetachIFD`.
+3. **Find every other copy of the location** (owner, 2026-12-24). `DetachIFD` covers only
+   the EXIF GPS IFD. Handled already: XMP (`xmp.CleanLocation`), IPTC (`iptc`, datasets
+   chosen by the caller). To investigate: MakerNotes that hold their own GPS or place
+   names; embedded previews and other images after the main one, with EXIF of their own;
+   vendor data after the end of the image; GPS pointers outside IFD0; extended XMP; an
+   old GPS IFD left behind by `AppendSet`.
+
+### v0.4.0
+
 **v0.4.0 released (2026-11-26): append mode for kmdexr.** `exif.AppendSet`,
 `exif.ValueRange`, and the `jpeg.Write` oversize fix — see CHANGELOG `[0.4.0]`.
-Consumer: `../kmdexr` (its writer). Nothing pending to release. Checked on real files (Dynax 7D JPEG + MRW, SLT-A55V JPEG):
+Consumer: `../kmdexr` (its writer). Checked on real files (Dynax 7D JPEG + MRW, SLT-A55V JPEG):
 ExifTool sees the new tags and every MakerNote value; the JPEG trailer pointers that
 APP1 growth shifts are kmdexr's to fix, by design.
 

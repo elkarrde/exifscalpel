@@ -7,7 +7,7 @@
 // "Exif\x00\x00" signature) and does not import the jpeg package, so it stays
 // independently usable and testable.
 //
-// Three editing modes are offered, none forced:
+// Four editing modes are offered, none forced:
 //
 //   - Rebuild: Parse a payload into *Data, mutate it with Set/Remove/RemoveIFD,
 //     then Build a fresh payload. The result may differ in length from the
@@ -21,6 +21,9 @@
 //     IFD by appending a relocated copy of that IFD; every existing byte keeps
 //     its offset, so MakerNotes and IFD1 survive. The payload grows. Suited to
 //     adding tags a camera never wrote (EXIF LensModel on a Dynax 7D).
+//   - Detach: DetachIFD zeroes the GPS or the Exif IFD and takes its pointer out
+//     of IFD0; the length and every other offset stay, so MakerNotes and IFD1
+//     survive. The way to remove GPS data from a camera file.
 //
 // ValueRange locates any entry's value bytes, for reading or patching data
 // the package does not interpret, such as a MakerNote's.
@@ -248,6 +251,8 @@ func (d *Data) Remove(id IFDID, tag uint16) {
 
 // RemoveIFD drops a whole IFD. For ExifIFD/GPSIFD it also removes the dangling
 // pointer entry from IFD0 (e.g. RemoveIFD(GPSIFD) excises GPS wholesale).
+// It takes a Build to have effect, which can corrupt a MakerNote and drops
+// IFD1; DetachIFD removes a sub-IFD without either.
 func (d *Data) RemoveIFD(id IFDID) {
 	switch id {
 	case ExifIFD:

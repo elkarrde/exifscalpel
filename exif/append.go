@@ -16,8 +16,8 @@ import (
 // InteropIFDPointer is the Exif sub-IFD tag pointing at the Interoperability IFD.
 const InteropIFDPointer uint16 = 0xA005
 
-// ErrIFDAbsent is returned by AppendSet when the payload has no IFD of the
-// requested kind to extend.
+// ErrIFDAbsent is returned by AppendSet, DetachIFD and ValueRange when the
+// payload has no IFD of the requested kind.
 var ErrIFDAbsent = errors.New("IFD not present")
 
 // AppendSet adds or replaces entries in one IFD of an EXIF APP1 payload and

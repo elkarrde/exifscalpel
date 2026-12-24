@@ -21,7 +21,8 @@
 //   - jpeg — JPEG segment parse/write plus segment identification
 //     (IsEXIF/IsXMP). Depends only on the standard library.
 //   - exif — TIFF/IFD parse and tag-level edits: rebuild (Build), in-place
-//     overwrite (OverwriteValueInPlace), or append (AppendSet).
+//     overwrite (OverwriteValueInPlace), append (AppendSet), or removal of a
+//     whole sub-IFD such as GPS without moving anything (DetachIFD).
 //   - xmp — XMP field-level surgery, length-preserving, plus read-only
 //     extraction of arbitrary XMP properties by namespace (ReadProperties).
 //   - iptc — IPTC-IIM dataset removal inside an APP13 (Photoshop 8BIM) segment.
@@ -45,8 +46,8 @@
 //     cleaned XML with whitespace inside <?xpacket?> so the APP1 segment keeps
 //     its byte length. The exif package can instead rebuild the payload
 //     (length may change) — correct when removing tags or IFDs — or append a
-//     relocated IFD (AppendSet), which adds tags without moving the bytes that
-//     MakerNote offsets point at. All modes are available; none is forced.
+//     relocated IFD (AppendSet) or detach one (DetachIFD), neither of which
+//     moves the bytes that MakerNote offsets point at. All modes are available; none is forced.
 //
 //  3. EXIF value storage: a TIFF entry value of four bytes or fewer is stored
 //     inline; larger values live at an offset relative to the TIFF header

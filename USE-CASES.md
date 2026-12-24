@@ -13,11 +13,11 @@ offer (the popular metadata libs are read-only or full-rewrite):
 
 - **Stdlib-only, zero runtime deps.** Compiles anywhere Go does — including
   `GOOS=js GOARCH=wasm` — with no transitive baggage and a small artifact.
-- **Byte-level, minimal-diff edits.** Three modes, none forced:
+- **Byte-level, minimal-diff edits.** Four modes, none forced:
   `exif.OverwriteValueInPlace` / `xmp.Clean` preserve segment length (every other
   byte, and every JPEG/TIFF offset, stays put); `exif.AppendSet` adds tags after the
-  existing EXIF data, so MakerNote offsets survive; `exif.Data.Build` rebuilds, for
-  removing tags or IFDs.
+  existing EXIF data, so MakerNote offsets survive; `exif.DetachIFD` removes the GPS or
+  Exif IFD without moving anything; `exif.Data.Build` rebuilds, for removing tags.
 - **Primitives, not policy.** `jpeg.Parse`/`Write` deal in segment structure;
   `exif`/`xmp` take a payload and return bytes. Orchestration (what to strip, what
   to keep, what an "Adobe" signature is) lives in the caller.

@@ -162,3 +162,26 @@ func TestReference_ReadsAppendSetOutput(t *testing.T) {
 		t.Error("GPS lost after AppendSet")
 	}
 }
+
+// TestReference_ConfirmsDetachIFD proves DetachIFD leaves valid TIFF: a
+// third-party reader finds no GPS data and still reads IFD0 and the Exif IFD.
+func TestReference_ConfirmsDetachIFD(t *testing.T) {
+	in := buildSample(t)
+	if !hasGPS(referenceTags(t, in)) {
+		t.Fatal("sample has no GPS to detach")
+	}
+	out, err := exif.DetachIFD(in, exif.GPSIFD)
+	if err != nil {
+		t.Fatalf("exifscalpel DetachIFD: %v", err)
+	}
+	tags := referenceTags(t, out)
+	if hasGPS(tags) {
+		t.Error("reference still sees GPS after DetachIFD")
+	}
+	if mk, ok := findTag(tags, tagMake); !ok || !strings.Contains(mk.Formatted, "Fuji") {
+		t.Error("Make lost after DetachIFD")
+	}
+	if _, ok := findTag(tags, tagISO); !ok {
+		t.Error("ISO lost after DetachIFD")
+	}
+}
