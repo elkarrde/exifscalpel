@@ -203,7 +203,7 @@ the only things to build.
 
 ## Summary
 
-| Use case | Reachable with v0.5.0 primitives | New code needed |
+| Use case | Reachable with v0.6.0 primitives | New code needed |
 |---|---|---|
 | 1. Browser/WASM strip | ✅ core; ⬜ `syscall/js` shim | shim + demo only |
 | 2. Upload sanitizer | ✅ for JPEG | size/type limits; non-JPEG containers |

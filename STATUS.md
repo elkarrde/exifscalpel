@@ -5,10 +5,10 @@
 | Field | Value |
 |:--|:--|
 | Phase | **Phases 0–6 done; read-only XMP extraction added.** `xmp.ReadProperties` (film-scan/AnalogExif fields) lands on top of the 0.2.0 location primitives (`iptc` + `xmp.CleanLocation`) |
-| Version | `v0.5.0` (2026-12-29, tagged + pushed to both remotes): `exif.DetachIFD`. **0.3.0 was skipped** — tagged locally but never pushed; `ReadProperties` ships in 0.3.1 |
+| Version | `v0.6.0` (2026-12-29, tagged + pushed to both remotes): `xmp.ReadAll`. **0.3.0 was skipped** — tagged locally but never pushed; `ReadProperties` ships in 0.3.1 |
 | Build | `go build`/`vet`/`gofmt` clean; main module has **no `go.sum`** (zero runtime deps) |
 | Tests | `go test ./...` green (`jpeg`, `exif`, `xmp`, `iptc`); `go -C conformance test ./...` green |
-| Published | `v0.1.0`, `v0.2.0`, `v0.3.1`, `v0.4.0`, `v0.5.0` pushed to origin (Codeberg) + github. `v0.3.0` deliberately unreleased |
+| Published | `v0.1.0`, `v0.2.0`, `v0.3.1`, `v0.4.0`, `v0.5.0`, `v0.6.0` pushed to origin (Codeberg) + github. `v0.3.0` deliberately unreleased |
 | Website | **Live** since 2026-09-24: <https://iso3200.org/exifscalpel/>, source in `../exifscalpel-web/` (Hugo). Shows the library version, so bump and redeploy it on each release |
 | Next | Optional: `xmp.ReadProperties` in tidy-exif (film-scan reporting; roll, contextexif and kmdexr already use it); Phase 7 (lapis XMP-scrub level); conformance extensions (XMP oracle, fuzzing); future: C2PA (direction agreed 2026-12-20, see `USE-CASES.md` §4) |
 
@@ -16,14 +16,17 @@
 
 **v0.5.0 released (2026-12-29): `exif.DetachIFD`** — removes the GPS IFD without breaking
 MakerNotes or dropping the thumbnail. Checked on the six corpus photos that have a GPS
-IFD: ExifTool finds no GPS and every other value unchanged. Next, as separate tasks:
+IFD: ExifTool finds no GPS and every other value unchanged. lapis `no-gps` uses it.
 
-1. ~~Website~~ (shows v0.5.0) and ~~lapis `no-gps`~~ (moved to `DetachIFD`): done
-   2026-12-29.
-2. **Unreleased: `xmp.ReadAll`** (2026-12-29), for the inspector in `../exifinspector`.
-   Checked on the 17 corpus photos with XMP: all 1446 values match Python's ElementTree,
-   and the property counts match ExifTool. Next for the inspector: the read-only `tiff`
-   package and the rest of the list in `FUTURE.md`.
+**v0.6.0 released the same day: `xmp.ReadAll`**, for the inspector in
+`../exifinspector`, which uses it. Checked on the 17 corpus photos with XMP: all 1446
+values match Python's ElementTree, and the property counts match ExifTool. Next, as
+separate tasks:
+
+1. **Website and inspector:** both still name an older version (the site shows v0.5.0,
+   the inspector's `go.mod` pins a commit).
+2. For the inspector: the read-only `tiff` package and the rest of the list in
+   `FUTURE.md`.
 3. **Find every other copy of the location** (owner, 2026-12-24). `DetachIFD` covers only
    the EXIF GPS IFD. Handled already: XMP (`xmp.CleanLocation`), IPTC (`iptc`, datasets
    chosen by the caller). To investigate: MakerNotes that hold their own GPS or place
