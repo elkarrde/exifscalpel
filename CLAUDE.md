@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 **Migration complete; library published and in active use.** All four packages —
 `jpeg`, `exif`, `xmp`, `iptc` — are built, tested, and green; current release is
-**v0.4.0** (see `CHANGELOG.md`): append-mode EXIF editing (`exif.AppendSet`, `exif.ValueRange`). The 7-phase migration that stood the library up is
+**v0.5.0** (see `CHANGELOG.md`): in-place removal of the GPS or Exif IFD (`exif.DetachIFD`). The 7-phase migration that stood the library up is
 finished, so the phase numbering here and in the handoff is now historical record,
 not a live plan.
 

@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-29
+
+Removing GPS (or the whole Exif IFD) from camera files without breaking their
+MakerNotes or losing the thumbnail. Nothing existing changes. Still stdlib-only at
+runtime.
+
 ### Added
 
 - **`exif.DetachIFD(payload, id)`** — remove the GPS or the Exif sub-IFD without moving
@@ -157,6 +163,8 @@ at runtime (no `go.sum`). Differential EXIF conformance suite lives in its own
 - **`conformance/`** — separate module; differential EXIF tests validating the
   hand-rolled engine against `dsoprea/go-exif/v3` as a read oracle.
 
+[0.5.0]: https://codeberg.org/elkarrde/exifscalpel/releases/tag/v0.5.0
+[0.4.0]: https://codeberg.org/elkarrde/exifscalpel/releases/tag/v0.4.0
 [0.3.1]: https://codeberg.org/elkarrde/exifscalpel/releases/tag/v0.3.1
 [0.2.0]: https://codeberg.org/elkarrde/exifscalpel/releases/tag/v0.2.0
 [0.1.0]: https://codeberg.org/elkarrde/exifscalpel/releases/tag/v0.1.0

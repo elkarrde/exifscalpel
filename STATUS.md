@@ -1,24 +1,24 @@
 # Status
 
-*Last updated: 2026-12-24*
+*Last updated: 2026-12-29*
 
 | Field | Value |
 |:--|:--|
 | Phase | **Phases 0–6 done; read-only XMP extraction added.** `xmp.ReadProperties` (film-scan/AnalogExif fields) lands on top of the 0.2.0 location primitives (`iptc` + `xmp.CleanLocation`) |
-| Version | `v0.4.0` (2026-11-26, tagged + pushed to both remotes): `exif.AppendSet`, `exif.ValueRange`, `jpeg.Write` oversize fix. **0.3.0 was skipped** — tagged locally but never pushed; `ReadProperties` ships in 0.3.1 |
+| Version | `v0.5.0` (2026-12-29, tagged + pushed to both remotes): `exif.DetachIFD`. **0.3.0 was skipped** — tagged locally but never pushed; `ReadProperties` ships in 0.3.1 |
 | Build | `go build`/`vet`/`gofmt` clean; main module has **no `go.sum`** (zero runtime deps) |
 | Tests | `go test ./...` green (`jpeg`, `exif`, `xmp`, `iptc`); `go -C conformance test ./...` green |
-| Published | `v0.1.0`, `v0.2.0`, `v0.3.1`, `v0.4.0` pushed to origin (Codeberg) + github. `v0.3.0` deliberately unreleased |
+| Published | `v0.1.0`, `v0.2.0`, `v0.3.1`, `v0.4.0`, `v0.5.0` pushed to origin (Codeberg) + github. `v0.3.0` deliberately unreleased |
 | Website | **Live** since 2026-09-24: <https://iso3200.org/exifscalpel/>, source in `../exifscalpel-web/` (Hugo). Shows the library version, so bump and redeploy it on each release |
 | Next | Optional: `xmp.ReadProperties` in tidy-exif (film-scan reporting; roll, contextexif and kmdexr already use it); Phase 7 (lapis XMP-scrub level); conformance extensions (XMP oracle, fuzzing); future: C2PA (direction agreed 2026-12-20, see `USE-CASES.md` §4) |
 
 ## ▶ Next session — start here
 
-**Unreleased (2026-12-24): `exif.DetachIFD`** — removes the GPS IFD without breaking
+**v0.5.0 released (2026-12-29): `exif.DetachIFD`** — removes the GPS IFD without breaking
 MakerNotes or dropping the thumbnail. Checked on the six corpus photos that have a GPS
 IFD: ExifTool finds no GPS and every other value unchanged. Next, as separate tasks:
 
-1. **Release it** (v0.5.0), then bump the website.
+1. **Bump the website** to v0.5.0 and redeploy.
 2. **lapis `no-gps`** removes GPS with `Build()`, which breaks Sony and Minolta
    MakerNotes and drops the thumbnail (from reading `internal/strip/exif.go`; not run).
    Move it to `DetachIFD`.
