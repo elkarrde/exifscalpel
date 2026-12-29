@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-12-29
+
+### Fixed
+
+- **`xmp.CleanLocation` left locations behind.** It now also blanks:
+  - every `exif:GPS*` field (it knew 4), the destination's position included. Only
+    `GPSVersionID` stays;
+  - GPS fields and `Latitude`/`Longitude` under any prefix, such as DJI drones'
+    `drone-dji:GpsLatitude`, and a drone's `AbsoluteAltitude`;
+  - values in arrays and language alternatives (`Iptc4xmpExt:LocationName`,
+    `LocationId`), in CDATA, in elements with attributes, and in a packet that is cut off;
+  - cell tower IDs, `mediapro:Location` and `xmpDM:shotLocation`.
+
+  It is also faster on XMP with megabytes of embedded data. The API doesn't change.
+
 ## [0.6.0] - 2026-12-29
 
 Listing everything in an XMP packet, for the EXIF inspector. Nothing existing changes.
@@ -175,6 +190,7 @@ at runtime (no `go.sum`). Differential EXIF conformance suite lives in its own
 - **`conformance/`** — separate module; differential EXIF tests validating the
   hand-rolled engine against `dsoprea/go-exif/v3` as a read oracle.
 
+[0.6.1]: https://codeberg.org/elkarrde/exifscalpel/releases/tag/v0.6.1
 [0.6.0]: https://codeberg.org/elkarrde/exifscalpel/releases/tag/v0.6.0
 [0.5.0]: https://codeberg.org/elkarrde/exifscalpel/releases/tag/v0.5.0
 [0.4.0]: https://codeberg.org/elkarrde/exifscalpel/releases/tag/v0.4.0

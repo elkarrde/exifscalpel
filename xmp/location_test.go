@@ -6,6 +6,7 @@ package xmp
 
 import (
 	"bytes"
+	"strings"
 	"testing"
 )
 
@@ -149,5 +150,51 @@ func TestCleanLocationLeavesAdobeFields(t *testing.T) {
 	}
 	if !bytes.Contains(out, []byte("Adobe Lightroom Classic 13.0")) {
 		t.Error("CleanLocation should not remove Adobe CreatorTool")
+	}
+}
+
+// TestCleanLocationForms checks single fields in every spelling, exactly.
+func TestCleanLocationForms(t *testing.T) {
+	for in, want := range map[string]string{
+		// Other GPS fields, and other prefixes.
+		`<a exif:GPSDestLatitude="45,48N" exif:GPSDestLongitude='15,58E'/>`: `<a exif:GPSDestLatitude="" exif:GPSDestLongitude=''/>`,
+		`<a exif:GPSAreaInformation="Zagreb" exif:GPSVersionID="2.2.0.0"/>`: `<a exif:GPSAreaInformation="" exif:GPSVersionID="2.2.0.0"/>`,
+		`<a drone-dji:GpsLatitude="+45.8" drone-dji:GimbalYaw="+1.0"/>`:     `<a drone-dji:GpsLatitude="" drone-dji:GimbalYaw="+1.0"/>`,
+		`<EarthPose:Latitude>45.8</EarthPose:Latitude>`:                     `<EarthPose:Latitude></EarthPose:Latitude>`,
+		`<a cell:cellid="1234"/>`:                                           `<a cell:cellid=""/>`,
+		// Spelling.
+		"<a photoshop:City = \"Zagreb\"\n photoshop:State\n=\n'ZG'/>":                             "<a photoshop:City = \"\"\n photoshop:State\n=\n''/>",
+		`<photoshop:City x:note="a>b">Zagreb</photoshop:City >`:                                   `<photoshop:City x:note="a>b"></photoshop:City >`,
+		`<photoshop:City><![CDATA[Zagreb]]></photoshop:City>`:                                     `<photoshop:City></photoshop:City>`,
+		`<photoshop:City/><dc:format>image/jpeg</dc:format>`:                                      `<photoshop:City/><dc:format>image/jpeg</dc:format>`,
+		`<photoshop:City rdf:parseType="Resource"><rdf:value>Zagreb</rdf:value></photoshop:City>`: `<photoshop:City rdf:parseType="Resource"></photoshop:City>`,
+		// Arrays and language alternatives.
+		`<Iptc4xmpExt:LocationName><rdf:Alt><rdf:li xml:lang="hr">Beč</rdf:li><rdf:li xml:lang="en">Vienna</rdf:li></rdf:Alt></Iptc4xmpExt:LocationName>`: `<Iptc4xmpExt:LocationName></Iptc4xmpExt:LocationName>`,
+		`<Iptc4xmpExt:LocationId><rdf:Bag><rdf:li>id</rdf:li></rdf:Bag></Iptc4xmpExt:LocationId><x:y>z</x:y>`:                                             `<Iptc4xmpExt:LocationId></Iptc4xmpExt:LocationId><x:y>z</x:y>`,
+		// Damaged: no end tag, or not before the next one starts.
+		`<photoshop:City>Zagreb`:             `<photoshop:City>`,
+		`<photoshop:City>Zagreb<x:y>z</x:y>`: `<photoshop:City><x:y>z</x:y>`,
+		`<photoshop:City>Zagreb<x:y>z</x:y><photoshop:City>Split</photoshop:City>`: `<photoshop:City><x:y>z</x:y><photoshop:City></photoshop:City>`,
+		`<a exif:GPSLatitude="45,4`:                             `<a exif:GPSLatitude="`,
+		`<a exif:GPSLatitude="45,4<b photoshop:City="Zagreb"/>`: `<a exif:GPSLatitude="<b photoshop:City=""/>`,
+		// Text that looks like the start of an attribute must not hide a real one.
+		`<dc:title>a:b="</dc:title><c exif:GPSLatitude="45,4N"/>`: `<dc:title>a:b="</dc:title><c exif:GPSLatitude=""/>`,
+		// Not location.
+		`<a dc:title='photoshop:City="Zagreb"' x:Location="1" my:GP="2"/>`: `<a dc:title='photoshop:City="Zagreb"' x:Location="1" my:GP="2"/>`,
+		`<photoshop:CityX>1</photoshop:CityX>`:                             `<photoshop:CityX>1</photoshop:CityX>`,
+	} {
+		payload := makeSeg(in)
+		out, changed, err := CleanLocation(payload)
+		if err != nil {
+			t.Errorf("%s: %v", in, err)
+			continue
+		}
+		want += strings.Repeat(" ", len(in)-len(want)) // no xpacket, so padded at the end
+		if got := string(out[len(xmpSig):]); got != want {
+			t.Errorf("%s\n got %s\nwant %s", in, got, want)
+		}
+		if changed != (in != want) {
+			t.Errorf("%s: changed = %v", in, changed)
+		}
 	}
 }

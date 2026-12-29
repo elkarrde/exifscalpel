@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 **Migration complete; library published and in active use.** All four packages —
 `jpeg`, `exif`, `xmp`, `iptc` — are built, tested, and green; current release is
-**v0.6.0** (see `CHANGELOG.md`): listing every property in an XMP packet (`xmp.ReadAll`). The 7-phase migration that stood the library up is
+**v0.6.1** (see `CHANGELOG.md`): listing every property in an XMP packet (`xmp.ReadAll`), and more complete location removal (`xmp.CleanLocation`). The 7-phase migration that stood the library up is
 finished, so the phase numbering here and in the handoff is now historical record,
 not a live plan.
 

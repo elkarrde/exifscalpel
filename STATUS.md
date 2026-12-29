@@ -5,10 +5,10 @@
 | Field | Value |
 |:--|:--|
 | Phase | **Phases 0–6 done; read-only XMP extraction added.** `xmp.ReadProperties` (film-scan/AnalogExif fields) lands on top of the 0.2.0 location primitives (`iptc` + `xmp.CleanLocation`) |
-| Version | `v0.6.0` (2026-12-29, tagged + pushed to both remotes): `xmp.ReadAll`. **0.3.0 was skipped** — tagged locally but never pushed; `ReadProperties` ships in 0.3.1 |
+| Version | `v0.6.1` (2026-12-29, tagged + pushed to both remotes): `xmp.CleanLocation` fix. **0.3.0 was skipped** — tagged locally but never pushed; `ReadProperties` ships in 0.3.1 |
 | Build | `go build`/`vet`/`gofmt` clean; main module has **no `go.sum`** (zero runtime deps) |
 | Tests | `go test ./...` green (`jpeg`, `exif`, `xmp`, `iptc`); `go -C conformance test ./...` green |
-| Published | `v0.1.0`, `v0.2.0`, `v0.3.1`, `v0.4.0`, `v0.5.0`, `v0.6.0` pushed to origin (Codeberg) + github. `v0.3.0` deliberately unreleased |
+| Published | `v0.1.0`, `v0.2.0`, `v0.3.1`, `v0.4.0`, `v0.5.0`, `v0.6.0`, `v0.6.1` pushed to origin (Codeberg) + github. `v0.3.0` deliberately unreleased |
 | Website | **Live** since 2026-09-24: <https://iso3200.org/exifscalpel/>, source in `../exifscalpel-web/` (Hugo). Shows the library version, so bump and redeploy it on each release |
 | Next | Optional: `xmp.ReadProperties` in tidy-exif (film-scan reporting; roll, contextexif and kmdexr already use it); Phase 7 (lapis XMP-scrub level); conformance extensions (XMP oracle, fuzzing); future: C2PA (direction agreed 2026-12-20, see `USE-CASES.md` §4) |
 
@@ -23,8 +23,8 @@ IFD: ExifTool finds no GPS and every other value unchanged. lapis `no-gps` uses 
 values match Python's ElementTree, and the property counts match ExifTool. Next, as
 separate tasks:
 
-1. **Inspector:** move its `go.mod` from the pinned commit to v0.6.0 (in its own repo).
-   The website shows v0.6.0 already.
+1. **Inspector:** move its `go.mod` from the pinned commit to v0.6.1 (in its own repo).
+   The website still shows v0.6.0.
 2. For the inspector: the read-only `tiff` package and the rest of the list in
    `FUTURE.md`.
 3. **Find every other copy of the location** (owner, 2026-12-24). `DetachIFD` covers only
@@ -33,9 +33,9 @@ separate tasks:
    names; embedded previews and other images after the main one, with EXIF of their own;
    vendor data after the end of the image; GPS pointers outside IFD0; extended XMP; an
    old GPS IFD left behind by `AppendSet`.
-   **Found 2026-12-29:** `xmp.CleanLocation` misses `exif:GPSDest*` (the destination's
-   position) and `Iptc4xmpExt:LocationName` in its per-language form (`rdf:Alt`);
-   ExifTool still reads both. lapis waits for this fix.
+   **v0.6.1** widened `xmp.CleanLocation` (all GPS fields, drones, arrays and language
+   alternatives). Known limit: apart from GPS fields it goes by the usual prefixes, so
+   `photoshop:City` written under another prefix stays.
 
 ### v0.4.0
 
