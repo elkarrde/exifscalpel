@@ -37,22 +37,27 @@ read-only GUI that shows this structure beside a hex view.
 
 ---
 
-## An EXIF viewer app, TUI and GUI (owner's idea, 2026-12-29)
+## An EXIF inspector, TUI first (owner's idea, 2026-12-29)
 
-An app for looking inside a photo's metadata. Eventually it might grow into an editor and
-merge with `../roll`, the way AnalogExif combines viewing and editing film data.
+A read-only app for looking inside a photo's metadata: it presents what is there and
+nothing else. TUI first, a GUI perhaps later.
 
-It would be a separate app that uses this library, not part of it. `dump` is a natural
-first step: the walker that prints the map is the one a viewer would display.
+**Leaning (owner, 2026-12-29): a separate tool, not merged with `../roll`.** They overlap
+and can share code and design, but roll knows about rolls, film processing and
+iso3200.net, and the inspector doesn't. roll's planned GUI editor stays roll's own.
 
-To settle when it starts:
+- **Main view:** readable names and values, grouped by where they come from (EXIF, XMP,
+  IPTC). Where the sources disagree (two capture dates, two lens names), it marks that,
+  without judging which one is right.
+- **Advanced view:** the structure (segments, IFDs, offsets) and the hex dump. This is
+  where `dump`'s walker fits.
 
-- **TIFF.** This library is JPEG-only and film masters are TIFFs. roll already has a
-  reader for both (`internal/meta/tiff.go`, reads a value at a time, so large files on a
-  network share are fine). It would have to move somewhere both apps can import.
-- **What an edit writes to.** In roll, `roll.yaml` is the source and `roll build` writes
-  its values into the JPEGs, so film data edited directly in a JPEG could be overwritten
-  by the next build. For a photo in a roll, the editor should probably change `roll.yaml`
-  and run the build. TIFFs are never modified; their data goes in a sidecar.
-- **roll's own GUI editor.** roll's README already plans one that drives `roll` through
-  `-json`. Decide early whether that and this viewer are one app.
+It would be a separate app that uses this library, not part of it. What it needs that
+doesn't exist here:
+
+- **Tag names and value formatting.** The library deals in tag numbers and raw bytes.
+- **Listing every XMP property.** `xmp.ReadProperties` returns only the simple properties
+  it is asked for; an inspector must also show the ones nobody expected, and lists.
+- **TIFF.** This library is JPEG-only and film masters are TIFFs. roll's reader
+  (`internal/meta/tiff.go`) handles both without loading the whole file; it would have to
+  move somewhere both apps can import.
