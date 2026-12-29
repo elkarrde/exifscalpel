@@ -24,7 +24,8 @@
 //     overwrite (OverwriteValueInPlace), append (AppendSet), or removal of a
 //     whole sub-IFD such as GPS without moving anything (DetachIFD).
 //   - xmp — XMP field-level surgery, length-preserving, plus read-only
-//     extraction of arbitrary XMP properties by namespace (ReadProperties).
+//     extraction of arbitrary XMP properties by namespace (ReadProperties) or
+//     of all of them (ReadAll).
 //   - iptc — IPTC-IIM dataset removal inside an APP13 (Photoshop 8BIM) segment.
 //
 // exif, xmp and iptc take a segment payload ([]byte) and return bytes; they do

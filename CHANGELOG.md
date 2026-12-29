@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **`xmp.ReadAll(data)`** — read-only listing of every property in an XMP packet, with
+  arrays, structures, languages and qualifiers, in file order. Takes an XMP APP1 payload
+  or a bare packet (`.xmp` sidecar, TIFF tag 0x02BC). Unlike `ReadProperties` it reports
+  damage: a malformed or cut-off packet gives an error plus whatever could be read.
+
 ## [0.5.0] - 2026-12-29
 
 Removing GPS (or the whole Exif IFD) from camera files without breaking their

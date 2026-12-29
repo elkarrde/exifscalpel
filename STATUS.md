@@ -18,10 +18,12 @@
 MakerNotes or dropping the thumbnail. Checked on the six corpus photos that have a GPS
 IFD: ExifTool finds no GPS and every other value unchanged. Next, as separate tasks:
 
-1. **Bump the website** to v0.5.0 and redeploy.
-2. **lapis `no-gps`** removes GPS with `Build()`, which breaks Sony and Minolta
-   MakerNotes and drops the thumbnail (from reading `internal/strip/exif.go`; not run).
-   Move it to `DetachIFD`.
+1. ~~Website~~ (shows v0.5.0) and ~~lapis `no-gps`~~ (moved to `DetachIFD`): done
+   2026-12-29.
+2. **Unreleased: `xmp.ReadAll`** (2026-12-29), for the inspector in `../exifinspector`.
+   Checked on the 17 corpus photos with XMP: all 1446 values match Python's ElementTree,
+   and the property counts match ExifTool. Next for the inspector: the read-only `tiff`
+   package and the rest of the list in `FUTURE.md`.
 3. **Find every other copy of the location** (owner, 2026-12-24). `DetachIFD` covers only
    the EXIF GPS IFD. Handled already: XMP (`xmp.CleanLocation`), IPTC (`iptc`, datasets
    chosen by the caller). To investigate: MakerNotes that hold their own GPS or place

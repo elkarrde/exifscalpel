@@ -59,10 +59,7 @@ formatting (`1/125`), marking disagreements, the hex view and the TUI belong to 
 
 In order; only the first is essential for a JPEG-only version.
 
-1. **`xmp`: list every property**, including lists and nested structures (keywords, edit
-   history). `xmp.ReadProperties` returns only the simple properties it is asked for.
-   It should also take a bare packet, without the JPEG signature, as TIFFs and `.xmp`
-   sidecars hold it.
+1. **`xmp`: list every property** — done 2026-12-29, unreleased: `xmp.ReadAll`.
 2. **A read-only `tiff` package**, for TIFF files and for a JPEG's EXIF block. Starting
    point: roll's reader (`internal/meta/tiff.go`), which reads a value at a time and so
    copes with large scans on a network share; roll could then use this one.
