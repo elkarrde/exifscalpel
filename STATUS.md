@@ -33,6 +33,9 @@ separate tasks:
    names; embedded previews and other images after the main one, with EXIF of their own;
    vendor data after the end of the image; GPS pointers outside IFD0; extended XMP; an
    old GPS IFD left behind by `AppendSet`.
+   **Found 2026-12-29:** `xmp.CleanLocation` misses `exif:GPSDest*` (the destination's
+   position) and `Iptc4xmpExt:LocationName` in its per-language form (`rdf:Alt`);
+   ExifTool still reads both. lapis waits for this fix.
 
 ### v0.4.0
 
