@@ -23,8 +23,8 @@ IFD: ExifTool finds no GPS and every other value unchanged. lapis `no-gps` uses 
 values match Python's ElementTree, and the property counts match ExifTool. Next, as
 separate tasks:
 
-1. **Website and inspector:** both still name an older version (the site shows v0.5.0,
-   the inspector's `go.mod` pins a commit).
+1. **Inspector:** move its `go.mod` from the pinned commit to v0.6.0 (in its own repo).
+   The website shows v0.6.0 already.
 2. For the inspector: the read-only `tiff` package and the rest of the list in
    `FUTURE.md`.
 3. **Find every other copy of the location** (owner, 2026-12-24). `DetachIFD` covers only
