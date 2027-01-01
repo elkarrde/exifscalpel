@@ -24,7 +24,7 @@ in a stable order.
 - A dev tool in its own module (the `conformance/` pattern), not part of the library,
   which stays primitives only.
 - IFD1 and Interop must be included. `exif.Parse` drops the first and doesn't follow
-  the second, so `dump` uses the planned `tiff` walker (below). That is separate from the
+  the second, so `dump` uses the `tiff` package (below). That is separate from the
   code in `exif` that edits, so it is still an independent check on it.
 - It must cope with damaged files: check bounds, stop on IFD loops, print what it could
   read and say where it stopped.
@@ -60,16 +60,10 @@ formatting (`1/125`), marking disagreements, the hex view and the TUI belong to 
 In order; only the first is essential for a JPEG-only version.
 
 1. **`xmp`: list every property** — done, in v0.6.0: `xmp.ReadAll`.
-2. **A read-only `tiff` package**, for TIFF files and for a JPEG's EXIF block. Starting
-   point: roll's reader (`internal/meta/tiff.go`), which reads a value at a time and so
-   copes with large scans on a network share; roll could then use this one.
-   - Every IFD, IFD1 and Interop included; each entry's offset, type, count and size.
-   - Decodes numbers, fractions and text, including type 129 (UTF-8, Exif 3.0), which
-     `exif` doesn't know.
-   - Reports damage. `exif.Parse` skips a broken sub-IFD and shortens a cut-off value
-     without saying so.
-3. **`iptc`: read raw IIM**, without the Photoshop wrapper, as TIFF tag 0x83BB holds it.
-   roll adds a fake wrapper to get around this.
+2. **A read-only `tiff` package**: done, in v0.7.0. See `TIFF-DESIGN.md`. Text stays
+   bytes there, as its encoding is often a guess. roll could use it in place of its own reader.
+3. **`iptc`: read raw IIM**, as TIFF tag 0x83BB holds it: `iptc.ParseIIM`, done, in v0.7.0. roll
+   adds a fake wrapper to get around this, which it could then drop.
 4. **`jpeg`: segment offsets, and the segments read before an error.** `jpeg.Parse`
    returns neither. For the advanced view; can wait.
 

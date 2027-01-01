@@ -16,7 +16,7 @@
 //
 // # Packages
 //
-// The library is four independent packages:
+// The library is five independent packages:
 //
 //   - jpeg — JPEG segment parse/write plus segment identification
 //     (IsEXIF/IsXMP). Depends only on the standard library.
@@ -26,7 +26,10 @@
 //   - xmp — XMP field-level surgery, length-preserving, plus read-only
 //     extraction of arbitrary XMP properties by namespace (ReadProperties) or
 //     of all of them (ReadAll).
-//   - iptc — IPTC-IIM dataset removal inside an APP13 (Photoshop 8BIM) segment.
+//   - iptc — IPTC-IIM dataset removal inside an APP13 (Photoshop 8BIM) segment, and
+//     reading the same data without that wrapper (ParseIIM).
+//   - tiff — read-only: the structure of a TIFF file or an EXIF block, with every
+//     IFD, offset and damage. Values are read only on request.
 //
 // exif, xmp and iptc take a segment payload ([]byte) and return bytes; they do
 // not import jpeg, so each package stays independently usable and testable.

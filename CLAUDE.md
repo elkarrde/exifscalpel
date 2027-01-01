@@ -4,9 +4,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Current state
 
-**Migration complete; library published and in active use.** All four packages —
-`jpeg`, `exif`, `xmp`, `iptc` — are built, tested, and green; current release is
-**v0.6.1** (see `CHANGELOG.md`): listing every property in an XMP packet (`xmp.ReadAll`), and more complete location removal (`xmp.CleanLocation`). The 7-phase migration that stood the library up is
+**Migration complete; library published and in active use.** All five packages —
+`jpeg`, `exif`, `xmp`, `iptc`, `tiff` (read-only) — are built, tested, and green; current release is
+**v0.7.0** (see `CHANGELOG.md`): reading TIFF files (`tiff`) and IPTC without the Photoshop wrapper (`iptc.ParseIIM`). The 7-phase migration that stood the library up is
 finished, so the phase numbering here and in the handoff is now historical record,
 not a live plan.
 
@@ -24,7 +24,7 @@ sibling CLIs (`../tidy-exif/`, `../lapis/`) and give them a shared, tested core.
 
 Module path: `codeberg.org/elkarrde/exifscalpel` · Go **1.22** · **MPL-2.0**.
 
-## Architecture (four independent packages, primitives only)
+## Architecture (five independent packages, primitives only)
 
 | Package | Role | Lift the engine from |
 |---|---|---|
@@ -32,6 +32,7 @@ Module path: `codeberg.org/elkarrde/exifscalpel` · Go **1.22** · **MPL-2.0**.
 | `exif` | TIFF/IFD parse + rebuild, tag edit | lapis `internal/strip/exif.go` |
 | `xmp`  | XMP field-level surgery, length-preserving | tidy-exif `meta/xmp.go` |
 | `iptc` | IPTC-IIM dataset removal in APP13 / Photoshop 8BIM (rebuilds the payload) | new in v0.2.0 |
+| `tiff` | read-only structure of TIFF files and EXIF blocks, from an `io.ReaderAt`; shares no code with `exif` (see `TIFF-DESIGN.md`) | new, from roll's `internal/meta/tiff.go` |
 
 Hard rules that shape the design:
 
@@ -71,7 +72,7 @@ Hard rules that shape the design:
 The motto is about the **shipped artifacts** (the Lapis/TidyExif binaries), not
 development. Two tiers, see `CONTRIBUTING.md`:
 
-- **Runtime** — the library (`jpeg/`, `exif/`, `xmp/`, `iptc/`, root): **stdlib only, forever.**
+- **Runtime** — the library (`jpeg/`, `exif/`, `xmp/`, `iptc/`, `tiff/`, root): **stdlib only, forever.**
   No non-test file in the main module may import a third-party package. This is why
   the main module has **no `go.sum`** and why both consumers inherit zero transitive
   deps. Wanting a third-party parser in engine code is a design smell — the engines

@@ -21,6 +21,9 @@
 // package removes datasets by record:number and preserves the rest byte for
 // byte.
 //
+// ParseIIM reads the same datasets where they have no Photoshop wrapper, as in a
+// TIFF.
+//
 // All multi-byte fields are big-endian (no byte-order ambiguity).
 package iptc
 
@@ -126,7 +129,7 @@ func Parse(payload []byte) (*Data, error) {
 		b := block{resourceID: resID, name: name}
 		if resID == resIDIPTC {
 			b.isIPTC = true
-			ds, err := parseDatasets(data)
+			ds, _, err := parseDatasets(data)
 			if err != nil {
 				return nil, err
 			}
@@ -148,16 +151,29 @@ func Parse(payload []byte) (*Data, error) {
 	return d, nil
 }
 
-// parseDatasets decodes the IIM dataset stream inside a 0x0404 resource block.
-func parseDatasets(data []byte) ([]Dataset, error) {
-	var out []Dataset
+// ParseIIM reads IPTC-IIM data that has no Photoshop wrapper around it, as tag
+// 0x83BB of a TIFF holds it. Zero bytes after the last dataset are padding: many
+// programs store the data there as 4-byte numbers. Data that is damaged gives an
+// error, and the datasets before the damage.
+func ParseIIM(data []byte) ([]Dataset, error) {
+	out, n, err := parseDatasets(data)
+	if err != nil && len(bytes.Trim(data[n:], "\x00")) == 0 {
+		err = nil
+	}
+	return out, err
+}
+
+// parseDatasets decodes an IIM dataset stream. It returns the datasets and where they
+// end: with an error, those before the damage.
+func parseDatasets(data []byte) (out []Dataset, end int, err error) {
 	i := 0
 	for i < len(data) {
+		end = i
 		if data[i] != iimTagMarker {
-			return nil, fmt.Errorf("iptc: expected IIM tag marker 0x1C at offset %d", i)
+			return out, end, fmt.Errorf("iptc: expected IIM tag marker 0x1C at offset %d", i)
 		}
 		if i+5 > len(data) {
-			return nil, fmt.Errorf("iptc: truncated IIM dataset header")
+			return out, end, fmt.Errorf("iptc: truncated IIM dataset header")
 		}
 		record := data[i+1]
 		number := data[i+2]
@@ -169,7 +185,7 @@ func parseDatasets(data []byte) ([]Dataset, error) {
 			// hold the real length.
 			n := length &^ iimExtFlag
 			if n == 0 || n > 4 || i+n > len(data) {
-				return nil, fmt.Errorf("iptc: unsupported extended IIM length")
+				return out, end, fmt.Errorf("iptc: unsupported extended IIM length")
 			}
 			length = 0
 			for j := 0; j < n; j++ {
@@ -179,7 +195,7 @@ func parseDatasets(data []byte) ([]Dataset, error) {
 		}
 
 		if length < 0 || i+length > len(data) {
-			return nil, fmt.Errorf("iptc: IIM dataset value overruns block")
+			return out, end, fmt.Errorf("iptc: IIM dataset value overruns block")
 		}
 		out = append(out, Dataset{
 			Record: record,
@@ -188,7 +204,7 @@ func parseDatasets(data []byte) ([]Dataset, error) {
 		})
 		i += length
 	}
-	return out, nil
+	return out, i, nil
 }
 
 // Datasets returns the IIM datasets of the IPTC-IIM (0x0404) block in order, or

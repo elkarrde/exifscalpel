@@ -25,11 +25,13 @@ reason to exist.
 | `jpeg` | byte-level segment parse/write + identification (`IsEXIF`/`IsXMP`) |
 | `exif` | TIFF/IFD parse + edit; rebuild (`(*Data).Build`), length-preserving in-place (`OverwriteValueInPlace`), offset-preserving append (`AppendSet`), or removal of the GPS or Exif IFD in place (`DetachIFD`); the last two are safe for files with MakerNotes |
 | `xmp`  | field-level XMP surgery, length-preserving (`Clean`, `CleanLocation`), and reading: chosen properties (`ReadProperties`) or all of them (`ReadAll`) |
-| `iptc` | IPTC-IIM dataset edits inside an APP13 / Photoshop 8BIM segment |
+| `iptc` | IPTC-IIM dataset edits inside an APP13 / Photoshop 8BIM segment; reading the same data without that wrapper, as TIFFs hold it (`ParseIIM`) |
+| `tiff` | **read-only**: the structure of a TIFF file or an EXIF block, with every IFD, offset and damage; reads a value only when asked, so a scan of hundreds of MB is no problem |
 
 Only `jpeg` walks the JPEG container; `exif`, `xmp`, and `iptc` each take a raw
 segment payload (`[]byte`) and return bytes, so every package is independently
-usable and testable. All four are stdlib-only.
+usable and testable. `tiff` reads from an `io.ReaderAt` and never writes. All five are
+stdlib-only.
 
 ## Install
 

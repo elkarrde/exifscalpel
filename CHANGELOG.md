@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.0] - 2027-01-01
+
+Reading TIFF files, for the EXIF inspector. Nothing existing changes. Still stdlib-only at
+runtime.
+
+### Added
+
+- **Package `tiff`**, read-only: `tiff.Read` lists every IFD of a TIFF file or of a JPEG's EXIF
+  block (the thumbnail's, Interop and SubIFDs included), with the offset and size of every
+  entry, and reports damage instead of hiding it. It reads from an `io.ReaderAt` and leaves
+  values alone until `(*File).Value` asks for one, up to a limit, since Photoshop keeps hundreds
+  of MB in a single one. `tiff.Numbers` decodes the numeric types. Type 129 (UTF-8, Exif 3.0) is
+  known. BigTIFF is not supported. Separate from `exif`, which stays as it is.
+- **`iptc.ParseIIM(data)`**: reads IPTC data without the Photoshop wrapper, as TIFF tag 0x83BB
+  holds it, zero padding included.
+
 ## [0.6.1] - 2026-12-29
 
 ### Fixed

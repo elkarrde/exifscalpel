@@ -244,3 +244,33 @@ func TestParseTruncatedDataset(t *testing.T) {
 		t.Fatal("expected error for truncated IIM dataset")
 	}
 }
+
+func TestParseIIM(t *testing.T) {
+	city, by := string(dataset(2, 90, "Zagreb")), string(dataset(2, 80, "Ana\x00"))
+	for _, tt := range []struct {
+		name, data string
+		want       string
+		damaged    bool
+	}{
+		{"nothing", "", "", false},
+		{"only padding", "\x00\x00\x00", "", false},
+		{"two", by + city, "Ana\x00|Zagreb|", false},
+		{"padding", city + "\x00\x00\x00", "Zagreb|", false},
+		{"a zero that belongs to the value", by, "Ana\x00|", false},
+		{"such a zero and padding", city + by + "\x00\x00", "Zagreb|Ana\x00|", false},
+		{"an empty value", string(dataset(2, 90, "")), "|", false},
+		{"junk after padding", city + "\x00\x00x", "Zagreb|", true},
+		{"cut off", by + city[:8], "Ana\x00|", true},
+		{"cut off in the length", by + city[:4], "Ana\x00|", true},
+		{"not IPTC", "8BIM\x04\x04", "", true},
+	} {
+		sets, err := ParseIIM([]byte(tt.data))
+		got := ""
+		for _, s := range sets {
+			got += string(s.Value) + "|"
+		}
+		if got != tt.want || (err != nil) != tt.damaged {
+			t.Errorf("%s: %q, %v, want %q", tt.name, got, err, tt.want)
+		}
+	}
+}
