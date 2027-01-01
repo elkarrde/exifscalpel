@@ -24,7 +24,7 @@ values match Python's ElementTree, and the property counts match ExifTool. Next,
 separate tasks:
 
 1. **Inspector:** move its `go.mod` from the pinned commit to v0.6.1 (in its own repo).
-   The website still shows v0.6.0.
+   The website shows v0.6.1 since 2027-01-01.
 2. For the inspector: the read-only `tiff` package and the rest of the list in
    `FUTURE.md`.
 3. **Find every other copy of the location** (owner, 2026-12-24). `DetachIFD` covers only
